@@ -1,0 +1,134 @@
+export default function InvoiceDashboard() {
+  const [page, setPage] = React.useState('dashboard');
+  const [records, setRecords] = React.useState([]);
+  const [form, setForm] = React.useState({
+    tanggalInvoice:'', namaCustomer:'', noPO:'', noInvoice:'', nominal:'', remarks:'', saran:'', file:''
+  });
+  const [now, setNow] = React.useState(new Date());
+
+  React.useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  const submitData = () => {
+    setRecords([
+      ...records,
+      { ...form, surveyAction:'Open' }
+    ]);
+    setForm({
+      tanggalInvoice:'', namaCustomer:'', noPO:'', noInvoice:'', nominal:'', remarks:'', saran:'', file:''
+    });
+  };
+
+  const loginCard = (
+    <div className='min-h-screen flex items-center justify-center bg-slate-100'>
+      <div className='bg-white p-8 rounded-3xl shadow-xl w-full max-w-md'>
+        <h1 className='text-3xl font-bold mb-6 text-center'>Invoice Dashboard</h1>
+        <p className='text-gray-500 text-center mb-6'>Login dengan akun perusahaan</p>
+        <button className='w-full bg-blue-600 text-white p-3 rounded-xl mb-3'>Login Microsoft</button>
+        <button className='w-full bg-red-500 text-white p-3 rounded-xl'>Login Google</button>
+        <p className='mt-4 text-xs text-gray-400 text-center'>Integrasi OAuth Microsoft Entra ID dan Google OAuth dapat dihubungkan ke backend produksi.</p>
+      </div>
+    </div>
+  );
+
+  const app = (
+    <div className='min-h-screen bg-slate-100'>
+      <div className='bg-slate-900 text-white p-4 flex justify-between'>
+        <h1 className='font-bold text-xl'>Invoice Management Dashboard</h1>
+        <div>{now.toLocaleDateString('id-ID')} {now.toLocaleTimeString('id-ID')}</div>
+      </div>
+
+      <div className='flex'>
+        <div className='w-64 bg-white min-h-screen p-4 shadow'>
+          <button onClick={() => setPage('dashboard')} className='w-full mb-2 p-3 rounded-xl bg-slate-200'>Dashboard</button>
+          <button onClick={() => setPage('database')} className='w-full mb-2 p-3 rounded-xl bg-slate-200'>Database</button>
+          <button onClick={() => setPage('input')} className='w-full p-3 rounded-xl bg-slate-200'>New Input</button>
+        </div>
+
+        <div className='flex-1 p-6'>
+          {page === 'dashboard' && (
+            <div className='grid grid-cols-1 md:grid-cols-3 gap-4'>
+              <div className='bg-white p-5 rounded-2xl shadow'>
+                <h3>Total Data</h3>
+                <div className='text-3xl font-bold'>{records.length}</div>
+              </div>
+              <div className='bg-white p-5 rounded-2xl shadow'>
+                <h3>Total Invoice</h3>
+                <div className='text-3xl font-bold'>Rp {records.reduce((a,b)=>a+(Number(b.nominal)||0),0).toLocaleString('id-ID')}</div>
+              </div>
+              <div className='bg-white p-5 rounded-2xl shadow'>
+                <h3>Status</h3>
+                <div className='text-3xl font-bold'>Aktif</div>
+              </div>
+            </div>
+          )}
+
+          {page === 'input' && (
+            <div className='bg-white p-6 rounded-2xl shadow'>
+              <h2 className='text-xl font-bold mb-4'>New Input</h2>
+              <div className='grid grid-cols-2 gap-3'>
+                <input placeholder='Tanggal Invoice' className='border p-2' value={form.tanggalInvoice} onChange={e=>setForm({...form,tanggalInvoice:e.target.value})}/>
+                <input placeholder='Nama Customer' className='border p-2' value={form.namaCustomer} onChange={e=>setForm({...form,namaCustomer:e.target.value})}/>
+                <input placeholder='No PO' className='border p-2' value={form.noPO} onChange={e=>setForm({...form,noPO:e.target.value})}/>
+                <input placeholder='No Invoice' className='border p-2' value={form.noInvoice} onChange={e=>setForm({...form,noInvoice:e.target.value})}/>
+                <input placeholder='Nominal Invoice (Rp)' className='border p-2' value={form.nominal} onChange={e=>setForm({...form,nominal:e.target.value})}/>
+                <input placeholder='Remarks' className='border p-2' value={form.remarks} onChange={e=>setForm({...form,remarks:e.target.value})}/>
+                <input placeholder='Masukan / Saran' className='border p-2' value={form.saran} onChange={e=>setForm({...form,saran:e.target.value})}/>
+                <input type='file' className='border p-2' onChange={e=>setForm({...form,file:e.target.files?.[0]?.name || ''})}/>
+              </div>
+              <button onClick={submitData} className='mt-4 bg-green-600 text-white px-4 py-2 rounded-xl'>Simpan</button>
+            </div>
+          )}
+
+          {page === 'database' && (
+            <div className='bg-white p-4 rounded-2xl shadow overflow-auto'>
+              <h2 className='font-bold text-xl mb-4'>Database</h2>
+              <table className='w-full border'>
+                <thead>
+                  <tr>
+                    <th>Tanggal Invoice</th>
+                    <th>Nama Customer</th>
+                    <th>No PO</th>
+                    <th>No Invoice</th>
+                    <th>Nominal Invoice</th>
+                    <th>Remarks</th>
+                    <th>Masukan/Saran</th>
+                    <th>Upload File</th>
+                    <th>Survey to Action</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {records.map((r,i)=>(
+                    <tr key={i}>
+                      <td>{r.tanggalInvoice}</td>
+                      <td>{r.namaCustomer}</td>
+                      <td>{r.noPO}</td>
+                      <td>{r.noInvoice}</td>
+                      <td>Rp {Number(r.nominal).toLocaleString('id-ID')}</td>
+                      <td>{r.remarks}</td>
+                      <td>{r.saran}</td>
+                      <td>{r.file}</td>
+                      <td>{r.surveyAction}</td>
+                      <td>
+                        <div className='flex gap-2'>
+                          <button className='bg-yellow-500 text-white px-2 rounded'>Edit</button>
+                          <button className='bg-blue-500 text-white px-2 rounded'>Print</button>
+                          <button className='bg-green-500 text-white px-2 rounded'>Download</button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+
+  return app;
+}
